@@ -49,7 +49,8 @@ func newMeterProvider(exporter metric.Exporter, interval time.Duration, excluded
 
 // excludedAttributesView returns a view that drops the provided attribute keys from every instrument,
 // or nil if no keys are provided. Measurements that differ only by a dropped attribute are aggregated
-// into a single time series, so counters and histograms keep correct totals.
+// into a single time series, so counters and histograms keep correct totals. Gauges keep only the last
+// recorded value, so attributes that gauges rely on, such as firebolt.engine.name, should not be excluded.
 func excludedAttributesView(keys []string) metric.View {
 	deny := make([]attribute.Key, 0, len(keys))
 	for _, k := range keys {

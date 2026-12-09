@@ -89,6 +89,10 @@ func (a *app) run(cliCtx *cli.Context) error {
 	}
 	slog.InfoContext(ctx, "metrics collector and exporter initialized")
 
+	if len(a.cfg.ExcludedAttributes) > 0 {
+		slog.InfoContext(ctx, "excluding attributes from all metrics", slog.Any("attributes", a.cfg.ExcludedAttributes))
+	}
+
 	defer func() {
 		if err := col.Close(ctx); err != nil {
 			slog.Error("failed to close collector", slog.Any("error", err))
