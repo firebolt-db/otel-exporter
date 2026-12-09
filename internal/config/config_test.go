@@ -97,6 +97,24 @@ func Test_Config_OverrideDefaults(t *testing.T) {
 	}, cfg)
 }
 
+func Test_Config_ExcludedAttributes(t *testing.T) {
+	os.Clearenv()
+
+	require.NoError(t, errors.Join(
+		os.Setenv("FIREBOLT_OTEL_EXPORTER_EXCLUDED_ATTRIBUTES", "firebolt.user.name,firebolt.query.status"),
+
+		os.Setenv("FIREBOLT_OTEL_EXPORTER_ACCOUNTS", "acc1,acc2"),
+		os.Setenv("FIREBOLT_OTEL_EXPORTER_CLIENT_ID", "client_id"),
+		os.Setenv("FIREBOLT_OTEL_EXPORTER_CLIENT_SECRET", "client_secret"),
+		os.Setenv("FIREBOLT_OTEL_EXPORTER_GRPC_ADDRESS", "grpc_address"),
+	))
+
+	cfg, err := config.NewConfig(context.Background())
+	require.NoError(t, err)
+
+	require.Equal(t, []string{"firebolt.user.name", "firebolt.query.status"}, cfg.ExcludedAttributes)
+}
+
 func Test_Config_GRPC(t *testing.T) {
 	os.Clearenv()
 

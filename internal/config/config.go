@@ -31,6 +31,10 @@ type Config struct {
 	// CollectInterval specifies how often otel-exporter will collect metrics from Firebolt. It will also define
 	// a discretion step of reported metrics.
 	CollectInterval time.Duration `env:"FIREBOLT_OTEL_EXPORTER_COLLECT_INTERVAL,default=30s"`
+
+	// ExcludedAttributes specifies attribute keys to drop from all reported metrics, for example
+	// firebolt.user.name. Dropping a high-cardinality attribute reduces the number of exported time series.
+	ExcludedAttributes []string `env:"FIREBOLT_OTEL_EXPORTER_EXCLUDED_ATTRIBUTES"`
 }
 
 // Validate validates Config

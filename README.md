@@ -84,6 +84,9 @@ All the instruments in this meter have the following attributes:
 - `firebolt.query.status` - status of the query
 - `firebolt.engine.status` - status of the engine (possible statuses are `RUNNING`, `RESIZING`, `DRAINING`)
 
+`firebolt.user.name` creates a separate time series per user. If you have many users, you can drop it with
+`FIREBOLT_OTEL_EXPORTER_EXCLUDED_ATTRIBUTES=firebolt.user.name` (see [Configuration reference](#configuration-reference)).
+
 ### Meter name: `firebolt.engine.metering`
 
 | Instrument                      | Type           | Description                          |
@@ -110,6 +113,7 @@ All the configuration variables are passed as environment variables. Variables h
 | CLIENT_SECRET                                                                                                | Yes                            | Client Secret derived from the Service Account                                                                                                                                   |               |
 | ACCOUNTS                                                                                                     | Yes                            | List of accounts to monitor (comma separated). The Service Account needs to have access to all these accounts to be able to fetch metrics data. At least one account is required |               |
 | COLLECT_INTERVAL                                                                                             | No                             | Defines how often metrics will be collected. Ninimal allowed value is 15s                                                                                                        | `30s`         |
+| EXCLUDED_ATTRIBUTES                                                                                          | No                             | Attribute keys to drop from all reported metrics (comma separated), for example `firebolt.user.name`. Series that differ only by a dropped attribute are merged into one. Gauges keep only the last recorded value when series merge, so do not exclude attributes that gauges use, such as `firebolt.engine.name` |               |
 | LOG_FORMAT                                                                                                   | No                             | Log format, either `json` or `text`                                                                                                                                              | `json`        |
 | LOG_LEVEL                                                                                                    | No                             | Log level, one of `debug`, `info`, `error`                                                                                                                                       | `info`        |
 | GRPC_ADDRESS                                                                                                 | Yes, if GRPC collector is used | GRPC address of collector, where metrics will be pushed, for example `127.0.0.1:4317`                                                                                            |               |

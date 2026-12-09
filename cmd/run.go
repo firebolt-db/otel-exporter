@@ -79,12 +79,19 @@ func (a *app) run(cliCtx *cli.Context) error {
 	slog.DebugContext(ctx, "exporter initialized")
 
 	// Initialize collector, which will collect metrics and push them using exporter provided
-	col, err := collector.NewCollector(f, a.cfg.Accounts, collector.WithExporter(exp))
+	col, err := collector.NewCollector(f, a.cfg.Accounts,
+		collector.WithExporter(exp),
+		collector.WithExcludedAttributes(a.cfg.ExcludedAttributes),
+	)
 	if err != nil {
 		slog.ErrorContext(ctx, "failed to initialize metrics collector", slog.Any("error", err))
 		return err
 	}
 	slog.InfoContext(ctx, "metrics collector and exporter initialized")
+
+	if len(a.cfg.ExcludedAttributes) > 0 {
+		slog.InfoContext(ctx, "excluding attributes from all metrics", slog.Any("attributes", a.cfg.ExcludedAttributes))
+	}
 
 	defer func() {
 		if err := col.Close(ctx); err != nil {

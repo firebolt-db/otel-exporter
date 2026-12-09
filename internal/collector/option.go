@@ -24,6 +24,14 @@ func WithExporter(e metric.Exporter) Option {
 	})
 }
 
+// WithExcludedAttributes drops the provided attribute keys from all metrics reported by the Collector.
+func WithExcludedAttributes(keys []string) Option {
+	return optionFunc(func(collector *collector) *collector {
+		collector.excludedAttributes = keys
+		return collector
+	})
+}
+
 // WithExportInterval applies provided export interval to the Collector
 func WithExportInterval(interval time.Duration) Option {
 	return optionFunc(func(collector *collector) *collector {
