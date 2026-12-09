@@ -35,6 +35,9 @@ type collector struct {
 	lastCollectedTime time.Time
 
 	exportInterval time.Duration
+
+	// excludedAttributes is a list of attribute keys dropped from all reported metrics.
+	excludedAttributes []string
 }
 
 // NewCollector creates a new instance of the [Collector] that will observe a list of accounts.
@@ -56,7 +59,7 @@ func NewCollector(fetcher fetcher.Fetcher, accounts []string, options ...Option)
 	}
 
 	var err error
-	c.meterProvider, err = newMeterProvider(c.exporter, c.exportInterval)
+	c.meterProvider, err = newMeterProvider(c.exporter, c.exportInterval, c.excludedAttributes)
 	if err != nil {
 		return nil, err
 	}

@@ -107,6 +107,19 @@ type exporterMock struct {
 
 var _ api.Exporter = (*exporterMock)(nil)
 
+func Test_NewCollector_WithExcludedAttributes(t *testing.T) {
+	t.Parallel()
+
+	col, err := NewCollector(newFetcherMock(), []string{"acct1"},
+		WithExporter(newExporterMock()),
+		WithExcludedAttributes([]string{"firebolt.user.name"}),
+	)
+	require.NoError(t, err)
+	require.NotNil(t, col)
+
+	require.Equal(t, []string{"firebolt.user.name"}, col.(*collector).excludedAttributes)
+}
+
 func newExporterMock() *exporterMock {
 	return &exporterMock{}
 }
